@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Tic Tac Toe</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(-45deg,#0ea5e9,#9333ea,#14b8a6,#2563eb);
+background-size:400% 400%;
+animation:bg 12s ease infinite;
+}
+
+@keyframes bg{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.container{
+width:90%;
+max-width:500px;
+padding:30px;
+text-align:center;
+border-radius:20px;
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(15px);
+color:white;
+box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+
+h1{
+margin-bottom:20px;
+}
+
+.status{
+font-size:1.2rem;
+margin-bottom:20px;
+}
+
+.board{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+margin:20px 0;
+}
+
+.cell{
+height:100px;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:2rem;
+font-weight:bold;
+cursor:pointer;
+border-radius:12px;
+background:rgba(255,255,255,0.15);
+transition:0.3s;
+}
+
+.cell:hover{
+background:rgba(255,255,255,0.25);
+}
+
+.win{
+background:#22c55e !important;
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:1rem;
+background:#3b82f6;
+color:white;
+margin-top:10px;
+}
+
+.scoreboard{
+display:flex;
+justify-content:space-around;
+margin-bottom:15px;
+font-weight:600;
+}
+
+.mode{
+margin-bottom:15px;
+}
+
+select{
+padding:8px;
+border-radius:8px;
+border:none;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🎮 Tic Tac Toe</h1>
+
+<div class="mode">
+<select id="mode">
+<option value="player">Player vs Player</option>
+<option value="computer">Player vs Computer</option>
+</select>
+</div>
+
+<div class="scoreboard">
+<div>X: <span id="xScore">0</span></div>
+<div>O: <span id="oScore">0</span></div>
+</div>
+
+<div class="status" id="status">
+Player X's Turn
+</div>
+
+<div class="board" id="board">
+<div class="cell" data-index="0"></div>
+<div class="cell" data-index="1"></div>
+<div class="cell" data-index="2"></div>
+<div class="cell" data-index="3"></div>
+<div class="cell" data-index="4"></div>
+<div class="cell" data-index="5"></div>
+<div class="cell" data-index="6"></div>
+<div class="cell" data-index="7"></div>
+<div class="cell" data-index="8"></div>
+</div>
+
+<button onclick="resetGame()">New Game</button>
+
+</div>
+
+<script>
+
+const board=document.getElementById("board");
+const cells=document.querySelectorAll(".cell");
+const statusText=document.getElementById("status");
+
+let currentPlayer="X";
+let gameActive=true;
+
+let gameState=["","","","","","","","",""];
+
+let xScore=0;
+let oScore=0;
+
+const winPatterns=[
+[0,1,2],
+[3,4,5],
+[6,7,8],
+[0,3,6],
+[1,4,7],
+[2,5,8],
+[0,4,8],
+[2,4,6]
+];
+
+cells.forEach(cell=>{
+cell.addEventListener("click",handleCellClick);
+});
+
+function handleCellClick(){
+
+const index=this.dataset.index;
+
+if(gameState[index]!=="" || !gameActive)
+return;
+
+gameState[index]=currentPlayer;
+this.textContent=currentPlayer;
+
+checkWinner();
+
+if(
+document.getElementById("mode").value==="computer"
+&& currentPlayer==="O"
+&& gameActive
+){
+setTimeout(computerMove,500);
+}
+}
+
+function computerMove(){
+
+let empty=[];
+
+gameState.forEach((cell,index)=>{
+if(cell==="") empty.push(index);
+});
+
+if(empty.length===0) return;
+
+let move=empty[Math.floor(Math.random()*empty.length)];
+
+gameState[move]="O";
+
+cells[move].textContent="O";
+
+checkWinner();
+}
+
+function checkWinner(){
+
+let won=false;
+
+for(let pattern of winPatterns){
+
+let [a,b,c]=pattern;
+
+if(
+gameState[a] &&
+gameState[a]===gameState[b] &&
+gameState[a]===gameState[c]
+){
+
+pattern.forEach(i=>{
+cells[i].classList.add("win");
+});
+
+won=true;
+
+statusText.textContent=
+`Player ${currentPlayer} Wins!`;
+
+gameActive=false;
+
+if(currentPlayer==="X"){
+xScore++;
+document.getElementById("xScore").textContent=xScore;
+}else{
+oScore++;
+document.getElementById("oScore").textContent=oScore;
+}
+
+break;
+}
+}
+
+if(won) return;
+
+if(!gameState.includes("")){
+statusText.textContent="Draw!";
+gameActive=false;
+return;
+}
+
+currentPlayer=currentPlayer==="X" ? "O" : "X";
+
+statusText.textContent=
+`Player ${currentPlayer}'s Turn`;
+
+if(
+document.getElementById("mode").value==="computer"
+&& currentPlayer==="O"
+&& gameActive
+){
+setTimeout(computerMove,500);
+}
+}
+
+function resetGame(){
+
+gameState=["","","","","","","","",""];
+
+currentPlayer="X";
+
+gameActive=true;
+
+statusText.textContent=
+"Player X's Turn";
+
+cells.forEach(cell=>{
+cell.textContent="";
+cell.classList.remove("win");
+});
+}
+
+</script>
+
+</body>
+</html>
